@@ -11163,9 +11163,19 @@ async function createApp() {
     app.use(viteServer.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const indexHtmlPath = path.join(distDir, 'index.html');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      if (!fs.existsSync(indexHtmlPath)) {
+        res
+          .status(503)
+          .type('html')
+          .send(
+            '<!doctype html><html><body style="font-family:sans-serif;padding:40px;text-align:center;"><h2>Build Missing</h2><p>Please run <code>npm run build</code> before starting the production server.</p></body></html>'
+          );
+        return;
+      }
+      res.sendFile(indexHtmlPath);
     });
   }
 
